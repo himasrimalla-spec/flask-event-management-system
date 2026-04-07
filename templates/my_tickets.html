@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3 class="mb-4">🎟 My Tickets</h3>
+
+{% if registrations %}
+<div class="row row-cols-1 row-cols-md-2 g-4">
+  {% for reg in registrations %}
+  <div class="col">
+    <div class="card border-success shadow-sm">
+      <div class="card-body">
+        <h5>{{ reg.event.title }}</h5>
+        <p class="mb-1"><strong>📅</strong> {{ reg.event.event_date.strftime('%d %b %Y, %I:%M %p') }}</p>
+        <p class="mb-1"><strong>🏷</strong> {{ reg.event.category }}</p>
+        <hr>
+        <p><strong>🎫 Ticket ID:</strong>
+          <span class="badge bg-dark fs-6">{{ reg.ticket_id }}</span>
+        </p>
+        {% if reg.qr_code %}
+        <div class="text-center">
+          <img src="{{ url_for('static', filename='qrcodes/' + reg.qr_code) }}"
+               width="150" class="border rounded p-1">
+          <br>
+          <a href="{{ url_for('static', filename='qrcodes/' + reg.qr_code) }}"
+             download="{{ reg.ticket_id }}.png"
+             class="btn btn-sm btn-outline-success mt-2">⬇ Download QR</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+  No tickets yet. <a href="{{ url_for('index') }}">Browse Events →</a>
+</div>
+{% endif %}
+
+{% endblock %}

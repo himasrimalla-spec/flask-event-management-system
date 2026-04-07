@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="text-center mb-4">
+  <h2 class="fw-bold">🎉 Upcoming Events</h2>
+  <p class="text-muted">Browse and register for events</p>
+</div>
+
+{% if events %}
+<div class="row row-cols-1 row-cols-md-3 g-4">
+  {% for event in events %}
+  <div class="col">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <span class="badge bg-primary mb-2">{{ event.category }}</span>
+        <h5 class="card-title">{{ event.title }}</h5>
+        <p class="card-text text-muted small">{{ event.description[:100] }}...</p>
+        <p class="mb-1"><strong>📅</strong> {{ event.event_date.strftime('%d %b %Y, %I:%M %p') }}</p>
+
+        <!-- Seat availability progress bar -->
+        {% set booked = event.capacity - event.seats_left %}
+        {% set percent = (booked / event.capacity * 100) | int %}
+        <div class="progress mb-1" style="height:12px;">
+          <div class="progress-bar bg-{{ 'danger' if percent >= 80 else 'warning' if percent >= 50 else 'success' }}"style="width:{{ percent }}%"></div>
+        </div>
+        <small class="text-muted">
+          {{ event.seats_left }} seats left out of {{ event.capacity }}
+        </small>
+      </div>
+      <div class="card-footer">
+        <a href="{{ url_for('event_detail', event_id=event.id) }}"
+           class="btn btn-outline-primary btn-sm w-100">
+          View & Register
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="text-center mt-5">
+  <h5 class="text-muted">No events available right now!</h5>
+</div>
+{% endif %}
+
+{% endblock %}

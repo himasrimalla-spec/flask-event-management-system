@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3 class="mb-4">🎓 Student Dashboard — {{ session.user_name }}</h3>
+
+<div class="row mb-4">
+  <div class="col-md-4">
+    <div class="card text-white bg-primary text-center p-3">
+      <h2>{{ registrations|length }}</h2>
+      <p class="mb-0">Events Registered</p>
+    </div>
+  </div>
+</div>
+
+<h5>My Registered Events & Tickets</h5>
+{% if registrations %}
+<div class="row row-cols-1 row-cols-md-2 g-4">
+  {% for reg in registrations %}
+  <div class="col">
+    <div class="card shadow border-success h-100">
+      <div class="card-body">
+        <h5>{{ reg.event.title }}</h5>
+        <p class="mb-1"><strong>📅 Date:</strong> {{ reg.event.event_date.strftime('%d %b %Y, %I:%M %p') }}</p>
+        <p class="mb-1"><strong>🏷 Category:</strong>
+          <span class="badge bg-info text-dark">{{ reg.event.category }}</span>
+        </p>
+        <p class="mb-1"><strong>🎫 Ticket ID:</strong>
+          <span class="badge bg-dark fs-6">{{ reg.ticket_id }}</span>
+        </p>
+        <p class="text-muted small">Registered on {{ reg.registered_at.strftime('%d %b %Y') }}</p>
+        <hr>
+        {% if reg.qr_code %}
+        <div class="text-center">
+          <p class="mb-1"><strong>📲 Your QR Code</strong></p>
+          <img src="{{ url_for('static', filename='qrcodes/' + reg.qr_code) }}"
+               width="160" class="border rounded p-1" alt="QR Code">
+          <br>
+          <small class="text-muted">Show this at the event entrance</small>
+          <br>
+          <a href="{{ url_for('static', filename='qrcodes/' + reg.qr_code) }}"
+             download="{{ reg.ticket_id }}.png"
+             class="btn btn-sm btn-outline-success mt-2">
+            ⬇ Download QR
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+  No registrations yet. <a href="{{ url_for('index') }}">Browse Events →</a>
+</div>
+{% endif %}
+
+<div class="mt-3">
+  <a href="{{ url_for('index') }}" class="btn btn-outline-primary">🔍 Browse More Events</a>
+</div>
+
+{% endblock %}

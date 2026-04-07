@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3 class="mb-4">📋 Organizer Dashboard — {{ session.user_name }}</h3>
+
+<div class="row mb-4">
+  <div class="col-md-4">
+    <div class="card text-white bg-success text-center p-3">
+      <h2>{{ events|length }}</h2>
+      <p class="mb-0">Total Events Created</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-white bg-warning text-center p-3">
+      <h2>{{ events|selectattr('is_open')|list|length }}</h2>
+      <p class="mb-0">Open Events</p>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-white bg-info text-center p-3">
+      <h2>{{ events|sum(attribute='capacity') - events|sum(attribute='seats_left') }}</h2>
+      <p class="mb-0">Total Bookings</p>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h5>Your Events</h5>
+  <a href="{{ url_for('create_event') }}" class="btn btn-success">+ Create New Event</a>
+</div>
+
+{% if events %}
+<table class="table table-bordered table-hover">
+  <thead class="table-dark">
+    <tr>
+      <th>Title</th><th>Category</th><th>Date</th>
+      <th>Total</th><th>Booked</th><th>Available</th>
+      <th>Booking %</th><th>Status</th><th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for event in events %}
+    {% set booked = event.capacity - event.seats_left %}
+    {% set percent = (booked / event.capacity * 100) | int %}
+    <tr>
+      <td>{{ event.title }}</td>
+      <td>{{ event.category }}</td>
+      <td>{{ event.event_date.strftime('%d %b %Y') }}</td>
+      <td>{{ event.capacity }}</td>
+      <td><span class="badge bg-danger">{{ booked }}</span></td>
+      <td><span class="badge bg-{{ 'success' if event.seats_left > 0 else 'danger' }}">
+        {{ event.seats_left }}</span>
+      </td>
+      <td style="min-width:120px">
+        <div class="progress" style="height:16px">
+          <div class="progress-bar bg-{{ 'danger' if percent >= 80 else 'warning' if percent >= 50 else 'success' }}"style="width: {{ percent }}%;">{{ percent }}%</div>
+        </div>
+      </td>
+      <td>
+        <span class="badge bg-{{ 'success' if event.is_open else 'secondary' }}">
+          {{ 'Open' if event.is_open else 'Closed' }}
+        </span>
+      </td>
+      <td>
+        <a href="{{ url_for('toggle_event', event_id=event.id) }}"
+           class="btn btn-sm btn-warning">
+          {{ 'Close' if event.is_open else 'Open' }}
+        </a>
+        <a href="{{ url_for('view_registrants', event_id=event.id) }}"
+           class="btn btn-sm btn-info">👥</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="alert alert-warning">
+  No events yet. <a href="{{ url_for('create_event') }}">Create your first event!</a>
+</div>
+{% endif %}
+
+<hr>
+<h5>📌 Browse & Register for Events</h5>
+<a href="{{ url_for('index') }}" class="btn btn-outline-primary">🔍 Browse Events</a>
+
+{% if org_registrations %}
+<h5 class="mt-4">🎟 My Event Registrations</h5>
+<table class="table table-bordered">
+  <thead class="table-success">
+    <tr><th>Event</th><th>Ticket ID</th><th>QR Code</th><th>Date</th></tr>
+  </thead>
+  <tbody>
+    {% for reg in org_registrations %}
+    <tr>
+      <td>{{ reg.event.title }}</td>
+      <td><strong>{{ reg.ticket_id }}</strong></td>
+      <td>
+        {% if reg.qr_code %}
+        <img src="{{ url_for('static', filename='qrcodes/' + reg.qr_code) }}" width="60">
+        {% endif %}
+      </td>
+      <td>{{ reg.registered_at.strftime('%d %b %Y') }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% endblock %}

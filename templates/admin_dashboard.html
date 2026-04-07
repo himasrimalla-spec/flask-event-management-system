@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3 class="mb-4">🛡 Admin Dashboard</h3>
+
+<div class="row mb-4">
+  <div class="col-md-3">
+    <div class="card text-white bg-danger text-center p-3">
+      <h2>{{ events|length }}</h2>
+      <p class="mb-0">Total Events</p>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-white bg-primary text-center p-3">
+      <h2>{{ users|selectattr('role','equalto','attendee')|list|length }}</h2>
+      <p class="mb-0">Students</p>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-white bg-success text-center p-3">
+      <h2>{{ organizers|length }}</h2>
+      <p class="mb-0">Organizers</p>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card text-white bg-dark text-center p-3">
+      <h2>{{ users|length }}</h2>
+      <p class="mb-0">Total Users</p>
+    </div>
+  </div>
+</div>
+
+<div class="mb-4">
+  <a href="{{ url_for('create_organizer') }}" class="btn btn-success">
+    ➕ Create Organizer Account
+  </a>
+</div>
+
+<h5>All Events</h5>
+<table class="table table-bordered table-hover mb-5">
+  <thead class="table-danger">
+    <tr>
+      <th>Title</th><th>Organizer</th><th>Date</th>
+      <th>Total</th><th>Booked</th><th>Available</th>
+      <th>Booking %</th><th>Status</th><th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for event in events %}
+    {% set booked = event.capacity - event.seats_left %}
+    {% set percent = (booked / event.capacity * 100) | int %}
+    <tr>
+      <td>{{ event.title }}</td>
+      <td>{{ event.organizer_id }}</td>
+      <td>{{ event.event_date.strftime('%d %b %Y') }}</td>
+      <td>{{ event.capacity }}</td>
+      <td><span class="badge bg-danger">{{ booked }}</span></td>
+      <td><span class="badge bg-success">{{ event.seats_left }}</span></td>
+      <td style="min-width:100px">
+        <div class="progress" style="height:16px">
+          <div class="progress-bar bg-{{ 'danger' if percent >= 80 else 'warning' if percent >= 50 else 'success' }}"style="width:{{ percent }}%">{{ percent }}%</div>
+        </div>
+      </td>
+      <td>
+        <span class="badge bg-{{ 'success' if event.is_open else 'secondary' }}">
+          {{ 'Open' if event.is_open else 'Closed' }}
+        </span>
+      </td>
+      <td>
+        <a href="{{ url_for('toggle_event', event_id=event.id) }}"
+           class="btn btn-sm btn-warning">Toggle</a>
+        <a href="{{ url_for('delete_event', event_id=event.id) }}"
+           class="btn btn-sm btn-danger"
+           onclick="return confirm('Delete this event?')">Delete</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h5>All Users</h5>
+<table class="table table-bordered table-hover">
+  <thead class="table-dark">
+    <tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Action</th></tr>
+  </thead>
+  <tbody>
+    {% for user in users %}
+    <tr>
+      <td>{{ user.id }}</td>
+      <td>{{ user.name }}</td>
+      <td>{{ user.email }}</td>
+      <td>
+        <span class="badge bg-{{ 'danger' if user.role=='admin' else 'success' if user.role=='organizer' else 'primary' }}">
+          {{ user.role }}
+        </span>
+      </td>
+      <td>
+        {% if user.role != 'admin' %}
+        <a href="{{ url_for('delete_user', user_id=user.id) }}"
+           class="btn btn-sm btn-outline-danger"
+           onclick="return confirm('Delete this user?')">Delete</a>
+        {% else %}
+          <span class="text-muted">—</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}

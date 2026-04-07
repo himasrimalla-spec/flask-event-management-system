@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow">
+      <div class="card-body">
+        <span class="badge bg-primary mb-2">{{ event.category }}</span>
+        <h3>{{ event.title }}</h3>
+        <p class="text-muted">{{ event.description }}</p>
+        <hr>
+
+        <!-- Seat stats -->
+        <div class="row text-center mb-3">
+          <div class="col-md-3">
+            <div class="card bg-light p-2">
+              <h4 class="text-primary">{{ event.capacity }}</h4>
+              <small>Total Seats</small>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card bg-light p-2">
+              <h4 class="text-danger">{{ event.capacity - event.seats_left }}</h4>
+              <small>Booked</small>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card bg-light p-2">
+              <h4 class="text-success">{{ event.seats_left }}</h4>
+              <small>Available</small>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card bg-light p-2">
+              <span class="badge bg-{{ 'success' if event.is_open else 'secondary' }} fs-6">
+                {{ 'Open' if event.is_open else 'Closed' }}
+              </span>
+              <br><small>Status</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        {% set booked_percent = ((event.capacity - event.seats_left) / event.capacity * 100) | int %}
+        <div class="mb-3">
+          <label class="form-label">
+            <strong>Booking Status:</strong> {{ booked_percent }}% filled
+          </label>
+          <div class="progress" style="height:20px;">
+            <div class="progress-bar bg-{{ 'danger' if booked_percent >= 80 else 'warning' if booked_percent >= 50 else 'success' }}"style="width:{{ booked_percent }}%">
+              {{ event.capacity - event.seats_left }} / {{ event.capacity }}
+            </div>
+          </div>
+          {% if booked_percent >= 80 %}
+            <small class="text-danger">⚠️ Almost Full!</small>
+          {% elif booked_percent >= 50 %}
+            <small class="text-warning">🔥 Filling fast!</small>
+          {% else %}
+            <small class="text-success">✅ Seats available</small>
+          {% endif %}
+        </div>
+
+        <p><strong>📅 Date:</strong> {{ event.event_date.strftime('%d %B %Y, %I:%M %p') }}</p>
+        <hr>
+
+        {% if session.user_id %}
+          {% if session.user_role == 'admin' %}
+            <div class="alert alert-secondary">Admins cannot register for events.</div>
+          {% elif already_registered %}
+            <div class="alert alert-info">✅ You are already registered!</div>
+          {% elif event.is_open and event.seats_left > 0 %}
+            <form method="POST" action="{{ url_for('register_event', event_id=event.id) }}">
+              <button type="submit" class="btn btn-success btn-lg w-100">
+                🎟 Register for this Event
+              </button>
+            </form>
+          {% else %}
+            <div class="alert alert-danger">Registration closed or no seats left.</div>
+          {% endif %}
+        {% else %}
+          <a href="{{ url_for('login') }}" class="btn btn-warning w-100">Login to Register</a>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
